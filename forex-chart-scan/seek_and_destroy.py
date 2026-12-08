@@ -2,7 +2,7 @@ from __future__ import annotations
 
 import pandas as pd
 
-from profiles import _confirmed_swing_highs, _confirmed_swing_lows
+from profiles import _confirmed_swing_highs, _confirmed_swing_lows, _most_recent_intact_swing
 
 
 def _clean(df: pd.DataFrame) -> pd.DataFrame:
@@ -15,8 +15,8 @@ def detect_seek_and_destroy(df: pd.DataFrame, tolerance: float = 0.0, min_sweep:
     """
     Vectorized Seek and Destroy detection, anchored to confirmed swings.
 
-    Rules (latest closed candle vs the most recent *confirmed* swing high
-    and swing low — classic fractal, closed candles only):
+    Rules (latest closed candle vs the most recent *intact* confirmed
+    swing high and swing low — classic fractal, closed candles only):
     - latest high > swing high + tolerance
     - latest low < swing low - tolerance
     - (latest high - swing high) > min_sweep
@@ -24,8 +24,9 @@ def detect_seek_and_destroy(df: pd.DataFrame, tolerance: float = 0.0, min_sweep:
     - latest close inside [swing low, swing high]
 
     The swept levels must be real swing points, not just the previous
-    candle's high/low. A level the next candle already broke is not a
-    swing and can never trigger.
+    candle's high/low, and their liquidity must still be untaken: no
+    earlier candle may have traded beyond either level. A level the
+    market already broke can never trigger again.
     """
     if df is None or len(df) == 0:
         return pd.Series(dtype=bool)
@@ -37,8 +38,10 @@ def detect_seek_and_destroy(df: pd.DataFrame, tolerance: float = 0.0, min_sweep:
     if not high_swings or not low_swings:
         return cond
 
-    swing_high = data["high"].iloc[high_swings[-1]]
-    swing_low = data["low"].iloc[low_swings[-1]]
+    _, swing_high = _most_recent_intact_swing(data, high_swings, "high", is_low=False)
+    _, swing_low = _most_recent_intact_swing(data, low_swings, "low", is_low=True)
+    if swing_high is None or swing_low is None:
+        return cond
     last = data.iloc[-1]
 
     swept = (
