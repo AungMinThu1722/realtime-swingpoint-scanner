@@ -50,7 +50,7 @@ def _batched(items: Sequence[Tuple[str, str]], size: int) -> Iterable[Sequence[T
 
 def scan(
     timeframe: str = "1D",
-    bars: int = 5,
+    bars: int = 12,
     trim_ongoing: int = 1,
     batch_size: int = 9,
     sleep_between_batches: float = 2.0,
@@ -80,7 +80,7 @@ def scan(
 def _parse_args() -> argparse.Namespace:
     parser = argparse.ArgumentParser(description="Scan FX pairs for Seek and Destroy and related profiles.")
     parser.add_argument("--timeframe", default=os.getenv("SCAN_TIMEFRAME", "1D"), help="tvDatafeed timeframe, e.g. 1D, 1W, 1M")
-    parser.add_argument("--bars", type=int, default=int(os.getenv("SCAN_BARS", "5")), help="Number of candles to fetch")
+    parser.add_argument("--bars", type=int, default=int(os.getenv("SCAN_BARS", "12")), help="Number of candles to fetch")
     parser.add_argument("--trim-ongoing", type=int, default=int(os.getenv("SCAN_TRIM_ONGOING", "1")), help="How many latest candles to trim before scanning")
     parser.add_argument("--batch-size", type=int, default=int(os.getenv("SCAN_BATCH_SIZE", "9")), help="Pairs per batch")
     parser.add_argument("--sleep-between-batches", type=float, default=float(os.getenv("SCAN_SLEEP_BETWEEN_BATCHES", "2")), help="Seconds to sleep between batches")

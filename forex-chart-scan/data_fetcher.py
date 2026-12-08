@@ -1,6 +1,7 @@
 from __future__ import annotations
 
 import os
+import time
 from typing import Optional
 
 import pandas as pd
@@ -39,11 +40,17 @@ class TVDataFetcher:
 
     def fetch(self, symbol: str, exchange: str = "FOREXCOM", timeframe: str = "1D", bars: int = 5) -> pd.DataFrame:
         interval = _to_interval(timeframe)
-        try:
-            df = self.client.get_hist(symbol=symbol, exchange=exchange, interval=interval, n_bars=bars)
-        except Exception as exc:
-            print(f"warning: fetch failed for {exchange}:{symbol} {timeframe} - {exc}")
-            return pd.DataFrame()
-        if df is None or len(df) == 0:
-            return pd.DataFrame()
-        return df.rename(columns=str.lower)
+        # One retry: the websocket handshake can time out transiently
+        # (the fork uses a short handshake timeout), an empty fetch must
+        # not silently drop a pair from the scan.
+        for attempt in range(2):
+            try:
+                df = self.client.get_hist(symbol=symbol, exchange=exchange, interval=interval, n_bars=bars)
+            except Exception as exc:
+                print(f"warning: fetch failed for {exchange}:{symbol} {timeframe} - {exc}")
+                df = None
+            if df is not None and len(df) > 0:
+                return df.rename(columns=str.lower)
+            if attempt == 0:
+                time.sleep(5)
+        return pd.DataFrame()
