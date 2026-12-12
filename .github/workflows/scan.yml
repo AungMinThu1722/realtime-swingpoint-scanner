@@ -4,6 +4,11 @@ on:
   schedule:
     - cron: '0 */4 * * *'   # Runs every 4 hours
   workflow_dispatch:      # Allows manual trigger from GitHub UI
+  push:                   # Runs automatically when scanner code is pushed
+    branches: [main]
+    paths:
+      - 'forex-chart-scan/**'
+      - '.github/workflows/scan.yml'
 
 jobs:
   scan:
@@ -21,7 +26,9 @@ jobs:
         run: |
           python -m pip install --upgrade pip
           pip install pandas requests
-          pip install git+https://github.com/ayoubajermoune/tvdatafeed-timezone-fix.git
+          # TradingView mirror (primary feed). If the repo is gone the scanner
+          # still runs on its Yahoo Finance fallback, so don't fail the job.
+          pip install git+https://github.com/247joseph/ohlcdatafeed.git || true
 
       - name: Run Scanner and Sync to Gist
         env:

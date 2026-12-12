@@ -48,7 +48,7 @@ env:
 ```
 
 ## Maintenance Notes
-- If signals are not appearing, check the `tvDatafeed` connection first.
+- If signals are not appearing, check the data feed (TradingView/Yahoo) first.
 - If the dashboard shows "Sync Failed", verify the Gist ID `9d1d74c2c9b868f2c6c0653b43c344dc` is correct and the Gist is public.
 - The Gist is public — the frontend fetches data without authentication.
 - To view raw data: https://gist.github.com/AungMinThu1722/9d1d74c2c9b868f2c6c0653b43c344dc

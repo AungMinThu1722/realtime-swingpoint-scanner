@@ -80,7 +80,7 @@ def scan(
 
 def _parse_args() -> argparse.Namespace:
     parser = argparse.ArgumentParser(description="Scan major FX pairs for long-term ICT concepts.")
-    parser.add_argument("--timeframe", default=os.getenv("SCAN_TIMEFRAME", "1D"), help="tvDatafeed timeframe, e.g. 1D, 1W, 1M")
+    parser.add_argument("--timeframe", default=os.getenv("SCAN_TIMEFRAME", "1D"), help="Timeframe, e.g. 1D, 1W, 1M")
     parser.add_argument("--bars", type=int, default=int(os.getenv("SCAN_BARS", "12")), help="Number of candles to fetch")
     parser.add_argument("--trim-ongoing", type=int, default=int(os.getenv("SCAN_TRIM_ONGOING", "1")), help="How many latest candles to trim before scanning")
     parser.add_argument("--batch-size", type=int, default=int(os.getenv("SCAN_BATCH_SIZE", "9")), help="Pairs per batch")

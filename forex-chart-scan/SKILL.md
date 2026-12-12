@@ -1,6 +1,6 @@
 ---
 name: forex-chart-scan
-description: Run and maintain the 27-pair FOREXCOM long-term chart-scan workflow for daily, weekly, and monthly timeframes using tvDatafeed, batch pulls, and vectorized ICT-style rules. Use when an agent needs to scan FX charts, package the Python workflow as a reusable skill, or adapt the scan for another agent/platform that reads SKILL.md bundles.
+description: Run and maintain the 27-pair FOREXCOM long-term chart-scan workflow for daily, weekly, and monthly timeframes using a TradingView data feed with Yahoo Finance fallback, batch pulls, and vectorized ICT-style rules. Use when an agent needs to scan FX charts, package the Python workflow as a reusable skill, or adapt the scan for another agent/platform that reads SKILL.md bundles.
 ---
 
 # Forex Chart Scan
@@ -11,7 +11,7 @@ LTP means Long Term Perspective.
 
 ## Canonical workflow
 
-1. Fetch FOREXCOM OHLCV data with `tvDatafeed`.
+1. Fetch FOREXCOM OHLCV data from TradingView (`ohlcDatafeed`); if it is unavailable, fall back to Yahoo Finance.
 2. Clean columns to lowercase.
 3. Trim the ongoing candle when requested.
 4. Scan the 27-pair basket in batches.
@@ -54,6 +54,7 @@ Environment overrides:
 - `SCAN_TRIM_ONGOING`
 - `SCAN_BATCH_SIZE`
 - `SCAN_SLEEP_BETWEEN_BATCHES`
+- `DATA_FEED` (`auto` = TradingView then Yahoo, `tradingview` = strict, `yahoo` = skip TradingView)
 
 ## Signal rules
 
@@ -70,7 +71,7 @@ Current profiles:
 - Keep logic vectorized with pandas.
 - Return boolean series aligned to the input index.
 - Force the first row to `False`.
-- Handle tvDatafeed failures per symbol so one timeout does not stop the whole run.
+- Handle data-feed failures per symbol so one timeout does not stop the whole run.
 - Keep batch pulls sequential to reduce websocket churn.
 - Ask for confirmation before any step that would move beyond the requested scan timeframe.
 
